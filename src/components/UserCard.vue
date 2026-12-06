@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const props = defineProps({
   data: Object,
@@ -8,10 +8,23 @@ const props = defineProps({
   projects: Array
 })
 
-const role = ref(props.data.role)
-const projectsAccess = ref(props.data.projectsAccess || [])
+const role = ref()
+const projectsAccess = ref([])
+
+const resetForm = () => {
+  role.value = props.data.role
+  projectsAccess.value = (props.data.projectsAccess || []).map(item => ({ ...item }))
+}
+
+resetForm()
 
 const dialogShown = ref()
+
+watch(dialogShown, (shown) => {
+  if (shown) {
+    resetForm()
+  }
+})
 const profilePicture = ref(props.data.profilePicture || import.meta.env.BASE_URL + 'placeholder.jpg')
 
 const getAvailableProjects = (rowIndex) => {
@@ -28,7 +41,7 @@ const show = () => {
 
 defineExpose({
   show,
-  hide: () => { dialogShown.value = false; role.value = props.data.role; projectsAccess.value = props.data.projectsAccess || [] }
+  hide: () => { dialogShown.value = false; resetForm() }
 })
 
 </script>
