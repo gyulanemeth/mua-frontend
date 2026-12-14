@@ -81,6 +81,7 @@ export default function (fetch, apiUrl) {
   const postMagicLinkVerify = createPostConnector(fetch, apiUrl, (params) => `/v1/accounts/${params.id}/login/magic-link/verify`, () => ({ Authorization: `Bearer ${localStorage.getItem('magicLinkToken')}` }))
   const postLoginSelect = createPostConnector(fetch, apiUrl, (params) => `/v1/accounts/${params.id}/login/select`, () => ({ Authorization: `Bearer ${localStorage.getItem('loginToken')}` }))
   const postMagicLinkUrlFriendlyName = createPostConnector(fetch, apiUrl, (params) => `/v1/accounts/${params.id}/login/url-friendly-name/magic-link`)
+  const postLoginCode = createPostConnector(fetch, apiUrl, () => '/v1/accounts/login/code', () => ({ Authorization: `Bearer ${localStorage.getItem('loginCodeToken')}` }))
 
   const list = async function (param, query) {
     if (!param) {
@@ -167,7 +168,10 @@ export default function (fetch, apiUrl) {
     if (!formData || !formData.email) {
       throw new RouteError('User email is required')
     }
-    const res = await postLoginGetEmails({}, { email: formData.email, captchaText: formData.captchaText, captchaProbe: formData.captchaProbe, turnstileToken: formData.turnstileToken })
+    const res = await postLoginGetEmails({}, { email: formData.email, captchaText: formData.captchaText, captchaProbe: formData.captchaProbe, turnstileToken: formData.turnstileToken, withCode: formData.withCode })
+    if (res.codeToken) {
+      localStorage.setItem('loginCodeToken', res.codeToken)
+    }
     return res
   }
 
@@ -189,7 +193,19 @@ export default function (fetch, apiUrl) {
     if (!urlFriendlyName || !formData?.email) {
       throw new RouteError('urlFriendlyName and email are required')
     }
-    const res = await postMagicLinkUrlFriendlyName({ id: urlFriendlyName }, { email: formData.email, captchaText: formData.captchaText, captchaProbe: formData.captchaProbe, turnstileToken: formData.turnstileToken })
+    const res = await postMagicLinkUrlFriendlyName({ id: urlFriendlyName }, { email: formData.email, captchaText: formData.captchaText, captchaProbe: formData.captchaProbe, turnstileToken: formData.turnstileToken, withCode: formData.withCode })
+    if (res.codeToken) {
+      localStorage.setItem('loginCodeToken', res.codeToken)
+    }
+    return res
+  }
+
+  const verifyLoginCode = async function (code) {
+    if (!code) {
+      throw new RouteError('Code is required')
+    }
+    const res = await postLoginCode({}, { code })
+    localStorage.removeItem('loginCodeToken')
     return res
   }
 
@@ -364,6 +380,6 @@ export default function (fetch, apiUrl) {
   }
 
   return {
-    list, deleteProfilePicture, reSendfinalizeRegistrationEmail, loginWithUrlFriendlyName, uploadProfilePicture, readOne, deleteOne, patchName, patchPassword, patchRole, getAccessToken, login, loginGetAccounts, patchEmail, patchEmailConfirm, deletePermission, loginWithProvider, linkToProvider, createWithProvider, createPassword, disconnectProvider, disconnectPermission, listProjects, getMFA, confirmMFA, disableMFA, MFALogin, verifyMagicLink, loginSelect, sendMagicLinkUrlFriendlyName
+    list, deleteProfilePicture, reSendfinalizeRegistrationEmail, loginWithUrlFriendlyName, uploadProfilePicture, readOne, deleteOne, patchName, patchPassword, patchRole, getAccessToken, login, loginGetAccounts, patchEmail, patchEmailConfirm, deletePermission, loginWithProvider, linkToProvider, createWithProvider, createPassword, disconnectProvider, disconnectPermission, listProjects, getMFA, confirmMFA, disableMFA, MFALogin, verifyMagicLink, loginSelect, sendMagicLinkUrlFriendlyName, verifyLoginCode
   }
 }

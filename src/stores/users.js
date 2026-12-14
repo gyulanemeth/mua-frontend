@@ -235,6 +235,16 @@ export default (connectors) => {
         }
       },
 
+      async verifyLoginCode (code) {
+        try {
+          const res = await connectors.user.verifyLoginCode(code)
+          return res
+        } catch (e) {
+          useSystemMessagesStore().addError(e)
+          return e
+        }
+      },
+
       async verifyMagicLink (token) {
         try {
           localStorage.setItem('magicLinkToken', token)

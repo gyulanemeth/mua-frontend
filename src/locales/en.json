@@ -323,6 +323,11 @@
       "redirectBtn": "click here",
       "bodyPart3": "if you are not redirected"
     },
+    "loginCode": {
+      "header": "Enter your sign-in code",
+      "message": "We sent a 6-digit code to your email. It expires in 15 minutes.",
+      "submitBtn": "Sign in"
+    },
     "magicLinkVerify": {
       "verifyingHeader": "Signing you in…",
       "verifyingMessage": "Please wait while we verify your magic link.",
