@@ -20,6 +20,19 @@ const tokenData = ref({})
 const formData = ref()
 const accountData = ref()
 const twoFactorEnabled = ref()
+const withCode = !!localStorage.getItem('loginWithCode')
+const askCode = ref(false)
+const code = ref('')
+const codeProcessing = ref(false)
+
+async function submitCode () {
+  codeProcessing.value = true
+  const res = await usersStore.verifyLoginCode(code.value)
+  codeProcessing.value = false
+  if (res.loginToken) {
+    router.push({ path: '/accounts/login-select', query: { token: res.loginToken } })
+  }
+}
 
 async function loadData () {
   if (route.name === 'accounts-login-with-urlFriendlyName') {
@@ -100,7 +113,11 @@ async function handleForgotPasswordEvent (params, statusCallBack) {
 }
 
 async function handleGetLoginAccountEvent (params, statusCallBack) {
-  const res = await usersStore.loginGetAccounts(params)
+  const res = await usersStore.loginGetAccounts({ ...params, withCode })
+  if (res.codeToken) {
+    askCode.value = true
+    return
+  }
   statusCallBack(!res.message ? (res.singleAccount ? 'magicLink' : 'selectAccount') : false)
 }
 
@@ -118,7 +135,11 @@ async function handleLoginWithUrlFriendlyNameEvent (params, statusCallBack) {
 }
 
 async function handleSendMagicLinkUrlFriendlyNameEvent (data, statusCallBack) {
-  const res = await usersStore.sendMagicLinkUrlFriendlyName(route.params.urlFriendlyName, data)
+  const res = await usersStore.sendMagicLinkUrlFriendlyName(route.params.urlFriendlyName, { ...data, withCode })
+  if (res.codeToken) {
+    askCode.value = true
+    return
+  }
   statusCallBack(!res.message)
 }
 
@@ -143,6 +164,19 @@ watchEffect(async () => {
 <template>
 
   <MFALoginForm v-if="twoFactorEnabled" />
+
+  <v-layout v-else-if="askCode && !route.query.token" class="d-flex flex-column justify-center align-center h-100">
+    <v-card class="ma-2 pa-6 rounded-xl elevation-2 text-center" width="80%" max-width="480px" @keydown.enter="submitCode">
+      <v-icon size="48" color="primary" class="mb-3">mdi-email-lock-outline</v-icon>
+      <p class="text-h6 mb-1">{{ $t('mua.loginCode.header') }}</p>
+      <p class="text-body-2 text-medium-emphasis mb-4">{{ $t('mua.loginCode.message') }}</p>
+      <v-text-field v-model="code" hide-details density="compact" class="mb-4 rounded" color="primary" variant="solo"
+        inputmode="numeric" autocomplete="one-time-code" maxlength="6" autofocus />
+      <v-btn block color="primary" :disabled="code.length !== 6" :loading="codeProcessing" @click="submitCode">
+        {{ $t('mua.loginCode.submitBtn') }}
+      </v-btn>
+    </v-card>
+  </v-layout>
 
   <ResetPasswordForm
     v-else-if="formData && (route.name === 'accounts-forgot-password' || route.name === 'accounts-forgot-password-reset')"

@@ -323,6 +323,13 @@ describe('users Store', () => {
       return { loginToken: token }
     }
 
+    const mockVerifyLoginCode = async function (code) {
+      if (!code) {
+        throw new RouteError('Code is required')
+      }
+      return { loginToken: 'loginToken' }
+    }
+
     const mockVerifyMagicLink = async function (accountId) {
       if (!accountId) {
         throw new RouteError('Account id is required')
@@ -335,7 +342,7 @@ describe('users Store', () => {
     }
 
     return {
-      user: { reSendfinalizeRegistrationEmail: mockReSendfinalizeRegistrationEmail, deleteProfilePicture: mockDeleteUserProfilePicture, uploadProfilePicture: mockUploadUserProfilePicture, patchName: mockPatchUserName, patchPassword: mockPatchPassword, getAccessToken: mockgetAccessToken, login: mockLogin, loginWithUrlFriendlyName: mockLoginWithUrlFriendlyName, loginGetAccounts: mockLoginGetAccounts, readOne: mockUserReadOne, patchEmail: mockPatchEmail, patchEmailConfirm: mockPatchEmailConfirm, deletePermission: mockDeletePermission, list: mockList, deleteOne: mockDeleteOne, patchRole: mockPatchRole, loginWithProvider: mockLoginWithProvider, createWithProvider: mockCreateWithProvider, linkToProvider: mockLinkToProvider, createPassword: mockCreatePassword, disconnectProvider: mockDisconnectProvider, disconnectPermission: mockDisconnectPermission, getMFA: mockGetMFA, confirmMFA: mockConfirmMFA, disableMFA: mockDisableMFA, MFALogin: mockMFALogin, listProjects: mockListProjects, sendMagicLinkUrlFriendlyName: mockSendMagicLinkUrlFriendlyName, loginSelect: mockLoginSelect, verifyMagicLink: mockVerifyMagicLink },
+      user: { reSendfinalizeRegistrationEmail: mockReSendfinalizeRegistrationEmail, deleteProfilePicture: mockDeleteUserProfilePicture, uploadProfilePicture: mockUploadUserProfilePicture, patchName: mockPatchUserName, patchPassword: mockPatchPassword, getAccessToken: mockgetAccessToken, login: mockLogin, loginWithUrlFriendlyName: mockLoginWithUrlFriendlyName, loginGetAccounts: mockLoginGetAccounts, readOne: mockUserReadOne, patchEmail: mockPatchEmail, patchEmailConfirm: mockPatchEmailConfirm, deletePermission: mockDeletePermission, list: mockList, deleteOne: mockDeleteOne, patchRole: mockPatchRole, loginWithProvider: mockLoginWithProvider, createWithProvider: mockCreateWithProvider, linkToProvider: mockLinkToProvider, createPassword: mockCreatePassword, disconnectProvider: mockDisconnectProvider, disconnectPermission: mockDisconnectPermission, getMFA: mockGetMFA, confirmMFA: mockConfirmMFA, disableMFA: mockDisableMFA, MFALogin: mockMFALogin, listProjects: mockListProjects, sendMagicLinkUrlFriendlyName: mockSendMagicLinkUrlFriendlyName, loginSelect: mockLoginSelect, verifyMagicLink: mockVerifyMagicLink, verifyLoginCode: mockVerifyLoginCode },
       account: { finalizeRegistration: mockFinalizeRegistration, readOne: mockReadOneAccount },
       invitation: { send: mockSendInvitation, accept: mockAccept, reSend: mockReSendInvitation },
       forgotPassword: { send: mockSendForgetPasssword, reset: mockReset }
@@ -565,6 +572,20 @@ describe('users Store', () => {
     const store = usersStore()
     const res = await store.loginSelect('loginToken')
     expect(res.message).toEqual('Account id is required')
+  })
+
+  test('test verifyLoginCode', async () => {
+    const usersStore = useUsersStore(mokeConnector())
+    const store = usersStore()
+    const res = await store.verifyLoginCode('123456')
+    expect(res.loginToken).toEqual('loginToken')
+  })
+
+  test('test verifyLoginCode error', async () => {
+    const usersStore = useUsersStore(mokeConnector())
+    const store = usersStore()
+    const res = await store.verifyLoginCode()
+    expect(res.message).toEqual('Code is required')
   })
 
   test('test success verifyMagicLink', async () => {

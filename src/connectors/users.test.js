@@ -1154,4 +1154,68 @@ describe('test accounts connectors', () => {
     })
     await expect(users(fetch, apiUrl).verifyMagicLink()).rejects.toThrowError('Account id is required')
   })
+
+  test('test get accounts login with code stores the code token', async () => {
+    const fetch = vi.fn()
+    fetch.mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: () => Promise.resolve({ result: { success: true, codeToken: 'CodeToken' } })
+    })
+
+    const spy = vi.spyOn(fetch, 'impl')
+    const res = await users(fetch, apiUrl).loginGetAccounts({ email: 'user1@gmail.com', withCode: true })
+    expect(spy).toHaveBeenLastCalledWith(
+      'https:/mua//v1/accounts/login',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email: 'user1@gmail.com', withCode: true }),
+        headers: { 'Content-Type': 'application/json' }
+      })
+    expect(res.codeToken).toEqual('CodeToken')
+    expect(localStorage.getItem('loginCodeToken')).toEqual('CodeToken')
+  })
+
+  test('test send magic link with urlFriendlyName and code stores the code token', async () => {
+    const fetch = vi.fn()
+    fetch.mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: () => Promise.resolve({ result: { success: true, codeToken: 'UrlCodeToken' } })
+    })
+
+    const res = await users(fetch, apiUrl).sendMagicLinkUrlFriendlyName('urlFriendlyNameExample1', { email: 'user1@gmail.com', withCode: true })
+    expect(res.codeToken).toEqual('UrlCodeToken')
+    expect(localStorage.getItem('loginCodeToken')).toEqual('UrlCodeToken')
+  })
+
+  test('test verify login code ', async () => {
+    const fetch = vi.fn()
+    fetch.mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: () => Promise.resolve({ result: { loginToken: 'Token' } })
+    })
+
+    localStorage.setItem('loginCodeToken', 'CodeToken')
+    const spy = vi.spyOn(fetch, 'impl')
+    const res = await users(fetch, apiUrl).verifyLoginCode('123456')
+    expect(spy).toHaveBeenLastCalledWith(
+      'https:/mua//v1/accounts/login/code',
+      {
+        method: 'POST',
+        body: JSON.stringify({ code: '123456' }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer CodeToken'
+        }
+      })
+    expect(res.loginToken).toEqual('Token')
+    expect(localStorage.getItem('loginCodeToken')).toBeFalsy()
+  })
+
+  test('test verify login code undefined input ', async () => {
+    const fetch = vi.fn()
+    await expect(users(fetch, apiUrl).verifyLoginCode()).rejects.toThrowError('Code is required')
+  })
 })
