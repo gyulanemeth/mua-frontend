@@ -36,32 +36,36 @@ defineExpose({
             <v-btn v-if="route.name !== 'accounts-settings'" color="error" data-test-id="open-deleteAccount-dialog"
                 variant="text" v-bind="props">{{ $t('mua.userDeleteAccount.openBtn') }}</v-btn>
         </template>
-        <v-card :width="!$vuetify.display.mdAndUp ? '100%' : '50%'" max-width="800" class="ma-auto">
-            <v-container class="d-flex flex-column justify-center mb-5">
-                <v-card-text align="start">
-                    <v-col align="center">
-                        <v-icon color="error" class="mb-5" size="180">mdi-delete-circle-outline</v-icon>
-                        <v-toolbar-title class="font-weight-bold text-error">{{ $t('mua.userDeleteAccount.header') }}
-                            “{{ props.data.name || props.data.email }}”?</v-toolbar-title>
-                        <p class="text-body-1">{{ $t('mua.userDeleteAccount.subheader') }}</p>
-                        <p class="font-weight-bold mt-3">{{ $t('mua.userDeleteAccount.passwordConfirmationHeader') }}
-                        </p>
-                        <v-text-field hide-details data-test-id="deleteAccount-passwordField" density="compact"
-                            color="grey" class="rounded" variant="outlined" name="password" type="password"
-                            prepend-inner-icon="mdi-lock" style="max-width: 400px;"
-                            :placeholder="password || $t('mua.userDeleteAccount.passwordPlaceholder')" :value="password"
-                            @update:modelValue="res => password = res.replace(/[^a-z0-9!@#$%^&* \.,_-]/gim, '')"
-                            required />
-                    </v-col>
-                    <div class="d-flex flex-wrap justify-center align-center">
-                        <v-btn color="grey" variant="outlined" class="mr-2" data-test-id="deleteAccount-submitBtn"
-                            @click="resetForm">{{ $t('mua.userDeleteAccount.closeBtn') }}</v-btn>
-                        <v-btn color="error" data-test-id="deleteAccount-cancelBtn"
-                            @click="$emit('deleteEventHandler', { id: props.data._id, password, accountId: props.data.accountId }); resetForm()">{{
-                                $t('mua.userDeleteAccount.submitBtn') }}</v-btn>
-                    </div>
-                </v-card-text>
-            </v-container>
+        <v-card rounded="lg" :width="!$vuetify.display.mdAndUp ? '100%' : '50%'" max-width="560" class="ma-auto">
+            <div class="d-flex align-center pa-5">
+                <v-avatar color="error" variant="tonal" rounded="lg" size="40" class="mr-3">
+                    <v-icon icon="mdi-delete-outline" />
+                </v-avatar>
+                <div class="flex-grow-1" style="min-width: 0;">
+                    <p class="text-h6 font-weight-medium">{{ $t('mua.userDeleteAccount.header') }} “{{ props.data.name || props.data.email }}”?</p>
+                    <p class="text-body-2 text-medium-emphasis">{{ $t('mua.userDeleteAccount.subheader') }}</p>
+                </div>
+                <v-btn icon="mdi-close" variant="text" size="small" @click="resetForm" />
+            </div>
+            <v-divider />
+            <v-card-text class="pa-5">
+                <p class="text-body-2 font-weight-medium mb-1">{{ $t('mua.userDeleteAccount.passwordConfirmationHeader') }}</p>
+                <v-text-field hide-details data-test-id="deleteAccount-passwordField" density="compact"
+                    color="error" variant="outlined" name="password" type="password"
+                    prepend-inner-icon="mdi-lock-outline"
+                    :placeholder="password || $t('mua.userDeleteAccount.passwordPlaceholder')" :value="password"
+                    @update:modelValue="res => password = res.replace(/[^a-z0-9!@#$%^&* \.,_-]/gim, '')"
+                    required />
+            </v-card-text>
+            <v-divider />
+            <v-card-actions class="px-5 py-3">
+                <v-spacer />
+                <v-btn variant="text" data-test-id="deleteAccount-submitBtn"
+                    @click="resetForm">{{ $t('mua.userDeleteAccount.closeBtn') }}</v-btn>
+                <v-btn color="error" variant="flat" data-test-id="deleteAccount-cancelBtn"
+                    @click="$emit('deleteEventHandler', { id: props.data._id, password, accountId: props.data.accountId }); resetForm()">{{
+                        $t('mua.userDeleteAccount.submitBtn') }}</v-btn>
+            </v-card-actions>
         </v-card>
     </v-dialog>
 

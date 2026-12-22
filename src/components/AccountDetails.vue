@@ -68,12 +68,12 @@ const openFileInput = () => {
   <div class="mx-0 mt-4">
     <v-layout style="z-index: 10;" class="d-flex flex-wrap w-100">
       <v-col cols="12" md="8" class="pt-3">
-        <p class="text-body-1 font-weight-bold">{{ $t('mua.accountDetails.detailsLabel') }}</p>
+        <p class="text-subtitle-1 font-weight-medium">{{ $t('mua.accountDetails.detailsLabel') }}</p>
         <v-divider />
 
         <v-row align="center" class="mt-3">
           <v-col>
-            <p class="font-weight-bold">{{ $t('mua.accountDetails.nameLabel') }}</p>
+            <p class="text-body-2 font-weight-medium">{{ $t('mua.accountDetails.nameLabel') }}</p>
           </v-col>
           <v-text-field hide-details density="compact" data-test-id="accountDetails-nameField"
             :disabled='editMode !== "name"' color="primary" variant="underlined" name="name" type="text" ref="nameInput"
@@ -94,7 +94,7 @@ const openFileInput = () => {
         </v-row>
         <v-row align="center" class="mt-3">
           <v-col>
-            <p class="font-weight-bold">{{ $t('mua.accountDetails.urlFriendlyNameLabel') }}</p>
+            <p class="text-body-2 font-weight-medium">{{ $t('mua.accountDetails.urlFriendlyNameLabel') }}</p>
           </v-col>
           <v-text-field hide-details data-test-id="accountDetails-urlFriendlyNameField" density="compact"
             :disabled='editMode !== "urlFriendlyName"' color="primary" variant="underlined" name="urlFriendlyName"
@@ -122,7 +122,7 @@ const openFileInput = () => {
         </v-row>
       </v-col>
       <v-col cols="12" md="4" class="pt-3">
-        <p class="text-body-1 font-weight-bold">{{ $t('mua.accountDetails.picLabel') }}</p>
+        <p class="text-subtitle-1 font-weight-medium">{{ $t('mua.accountDetails.picLabel') }}</p>
         <v-divider />
 
         <v-col align="center" class="mt-3">
@@ -148,14 +148,14 @@ const openFileInput = () => {
 
       <v-layout style="z-index: 10;" class="d-flex flex-wrap w-75" v-if="componentProps.role">
         <v-col class="pt-3">
-          <p class="text-body-1 font-weight-bold text-error">{{ $t('mua.accountDetails.deleteLabel') }}</p>
+          <p class="text-subtitle-1 font-weight-medium text-error">{{ $t('mua.accountDetails.deleteLabel') }}</p>
           <v-divider color="error" />
 
-          <v-banner color="error" class="text-error my-4">
-            <v-banner-text class="mt-2 text-error">
+          <v-alert type="error" variant="tonal" icon="mdi-alert-outline" class="my-4">
+            <div>
               <div v-html="t('mua.accountDetails.deleteAccountMessage')"></div>
-            </v-banner-text>
-          </v-banner>
+            </div>
+          </v-alert>
           <v-btn variant="outlined" color="error"
             @click="deleteAccountDialog.show()">{{ t('mua.deleteAccount.openBtn') }}</v-btn>
           <DeleteAccount ref="deleteAccountDialog"

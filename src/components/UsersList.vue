@@ -6,6 +6,9 @@ import Invite from './AccountInviteMembers.vue'
 import DeleteUser from '../components/UserDeleteAccount.vue'
 import UserCard from '../components/UserCard.vue'
 import { useDebounceFn } from '@vueuse/core'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const route = useRoute()
 
@@ -79,6 +82,26 @@ const getProjectsAccessSummary = (projectsAccess) => {
 }
 
 const appIcon = import.meta.env.VITE_APP_LOGO_URL
+
+const roleColor = (role) => ({ admin: 'warning', client: 'primary' })[role] || 'grey'
+
+const roleRing = (role) => ({ border: `3px solid ${role === 'admin' || role === 'client' ? `rgb(var(--v-theme-${roleColor(role)}))` : '#bdbdbd'}` })
+
+const initials = (user) => (user.name || user.email).split(' ').slice(0, 2).map(word => word[0]).join('').toUpperCase()
+
+const userStatus = (user) => {
+  if (user.verified) {
+    return t('mua.userList.verified')
+  }
+  return user.name ? t('mua.userList.emailNotConfirmed') : t('mua.userList.invitationPending')
+}
+
+const signInMethods = (user) => {
+  const methods = [['password', 'Password'], ['googleProfileId', 'Google'], ['microsoftProfileId', 'Microsoft'], ['githubProfileId', 'GitHub']]
+    .filter(([key]) => user[key])
+    .map(([, name]) => name)
+  return methods.length ? methods.join(', ') : t('mua.userList.notSetYet')
+}
 </script>
 
 <template>
@@ -170,73 +193,85 @@ const appIcon = import.meta.env.VITE_APP_LOGO_URL
         <p class="w-100 text-body-1 font-weight-bold" v-if="filter.length > 0">{{ filter }}</p>
       </v-card>
     </v-layout>
-    <v-layout style="z-index: 10;" class="d-flex flex-wrap" v-else>
-      <v-card v-for="item in props.items"
-        :class="`mx-3 my-5 d-flex flex-column flex-wrap py-0 align-center justify-center`" width="350" :key="item._id">
-
-        <v-badge v-if="item.data.role === 'admin'" color="warning" bordered location="bottom" rounded="pill"
-          :content="item.data.role" class="mt-4">
-          <v-avatar size="150" color="warning">
-            <v-img :src="profilePicture(item)" max-height="150px" min-height="150px" height="150px"
-              class="align-self-stretch" cover></v-img>
-          </v-avatar>
-        </v-badge>
-
-        <v-badge v-if="item.data.role === 'user'" color="success" bordered location="bottom" rounded="pill"
-          :content="item.data.role" class="mt-4">
-          <v-avatar size="150" color="success">
-            <v-img :src="profilePicture(item)" max-height="150px" min-height="150px" height="150px"
-              class="align-self-stretch" cover></v-img>
-          </v-avatar>
-        </v-badge>
-
-        <v-badge v-if="item.data.role === 'client'" color="primary" bordered location="bottom" rounded="pill"
-          :content="item.data.role" class="mt-4">
-          <v-avatar size="150" color="primary">
-            <v-img :src="profilePicture(item)" max-height="150px" min-height="150px" height="150px"
-              class="align-self-stretch" cover></v-img>
-          </v-avatar>
-        </v-badge>
-
-        <v-card-text class="d-flex flex-wrap mb-0 py-0">
-          <div class="w-100 mt-5">
-            <p data-test-id="userList-card-0-name" class="text-center font-weight-bold">{{ item.data.name || '-' }}</p>
+    <v-row class="ma-0 pr-3" v-else>
+      <v-col v-for="item in props.items" :key="item._id" cols="12" md="6" class="pa-3">
+        <v-card class="border rounded-lg h-100 d-flex flex-column" elevation="2">
+          <div class="pa-5 flex-grow-1">
+            <div class="d-flex align-center">
+              <v-avatar size="64" color="primary" variant="tonal" class="flex-shrink-0 mr-4" :style="roleRing(item.data.role)">
+                <v-img v-if="item.data.profilePicture" :src="profilePicture(item)" cover />
+                <span v-else class="text-h6">{{ initials(item.data) }}</span>
+              </v-avatar>
+              <div class="flex-grow-1" style="min-width: 0;">
+                <p data-test-id="userList-card-0-name" class="text-subtitle-1 font-weight-medium text-truncate">{{ item.data.name || $t('mua.userList.invited') }}</p>
+                <p data-test-id="userList-card-0-email" class="text-body-2 text-medium-emphasis text-truncate">{{ item.data.email }}</p>
+              </div>
+              <v-chip size="small" class="ml-2" :color="roleColor(item.data.role)" variant="tonal">{{ item.data.role }}</v-chip>
+            </div>
+            <div class="mt-4">
+              <div class="d-flex align-center user-card-row">
+                <span class="user-card-label">{{ $t('mua.userList.statusLabel') }}</span>
+                <span class="d-flex align-center text-body-2" :class="item.data.verified ? 'text-success' : 'text-warning'">
+                  <v-icon size="18" class="mr-1" :icon="item.data.verified ? 'mdi-check-circle-outline' : 'mdi-clock-outline'" />
+                  {{ userStatus(item.data) }}
+                </span>
+              </div>
+              <div class="d-flex align-center user-card-row">
+                <span class="user-card-label">{{ $t('mua.userList.addedLabel') }}</span>
+                <span class="text-body-2">{{ item.data.createdAt ? new Date(item.data.createdAt).toLocaleDateString('en-US', { dateStyle: 'medium' }) : '–' }}</span>
+              </div>
+              <div class="d-flex align-center user-card-row">
+                <span class="user-card-label">{{ $t('mua.userList.signInLabel') }}</span>
+                <span class="text-body-2">{{ signInMethods(item.data) }}</span>
+              </div>
+              <div class="d-flex align-center user-card-row">
+                <span class="user-card-label">{{ $t('mua.userList.projectAccessLabel') }}</span>
+                <div v-if="item.data.role === 'client'" class="d-flex flex-wrap">
+                  <v-chip
+                    v-for="(item, i) in getProjectsAccessSummary(item.data?.projectsAccess || [])" :key="i" class="mr-2 my-1"
+                    variant="tonal" color="primary" size="small" label @click="()=> { loading = true; projectFilter = item._id; debouncedProjectFn() }"
+                    :prepend-icon="item.permission === 'viewer' ? 'mdi-eye-outline' : 'mdi-pencil-outline'">
+                    {{ item.name }} ({{ item.permission }})
+                  </v-chip>
+                </div>
+                <v-chip v-else variant="tonal" color="primary" size="small" label prepend-icon="mdi-account-multiple-outline">
+                  {{ $t('mua.userList.allProjects') }}
+                </v-chip>
+              </div>
+            </div>
           </div>
-          <v-card-subtitle class="w-100 mt-0 text-center">
-            <p data-test-id="userList-card-0-email">{{ item.data.email }}</p>
-            <p v-if="item.data.role === 'client'" data-test-id="userList-card-0-name" class="text-center mt-2">- Project
-              Access -</p>
-          </v-card-subtitle>
-          <div v-if="item.data.role === 'client'" class="w-100 text-center">
-            <v-chip
-              v-for="(item, i) in getProjectsAccessSummary(item.data?.projectsAccess || [])" :key="i" class="ml-3 my-2"
-              variant="tonal" color="primary" @click="()=> { loading = true; projectFilter = item._id; debouncedProjectFn() }"
-              :prepend-icon="item.permission === 'viewer' ? 'mdi-eye-outline' : 'mdi-pencil-outline'">
-              <p>{{ item.name }}</p>
-            </v-chip>
-          </div>
-        </v-card-text>
-        <v-spacer />
-        <v-btn color="grey" v-if="props.currentUser.role === 'admin' && !item.data.name" variant="text" size="small"
-          @click="$emit('reInviteEventHandler', { email: item.data.email, role: item.data.role, projectId: item.data.projectId, permission: item.data.permission })">
-          {{ $t('mua.userList.resendMessage') }}
-        </v-btn>
-        <v-card-actions data-test-id="userList-card-0-action" v-if="props.currentUser._id !== item._id">
-          <UserCard @updateRoleEventHandler='redirectUpdateRoleEventHandler' :permissions="props.permissions"
-            :projects="props.projects" :roles="props.roles" :data="item.data" />
-
-          <v-spacer></v-spacer>
-          <DeleteUser v-if="props.currentUser.role === 'admin'" @deleteEventHandler='redirectDeleteEventHandler'
-            :data="item.data" />
-
-        </v-card-actions>
-        <v-card-actions v-if="props.currentUser._id === item._id">
-          <v-btn color="primary" class="text-white" :to="`/accounts/${route.params.urlFriendlyName}/me`">{{
-            $t('mua.userList.openBtn') }}</v-btn>
-        </v-card-actions>
-
-      </v-card>
+          <v-divider />
+          <v-card-actions data-test-id="userList-card-0-action" v-if="props.currentUser._id !== item._id">
+            <UserCard @updateRoleEventHandler='redirectUpdateRoleEventHandler' :permissions="props.permissions"
+              :projects="props.projects" :roles="props.roles" :data="item.data" />
+            <v-btn color="primary" v-if="props.currentUser.role === 'admin' && !item.data.name" variant="text" prepend-icon="mdi-email-sync-outline"
+              @click="$emit('reInviteEventHandler', { email: item.data.email, role: item.data.role, projectId: item.data.projectId, permission: item.data.permission })">
+              {{ $t('mua.userList.resendMessage') }}
+            </v-btn>
+            <v-spacer></v-spacer>
+            <DeleteUser v-if="props.currentUser.role === 'admin'" @deleteEventHandler='redirectDeleteEventHandler'
+              :data="item.data" />
+          </v-card-actions>
+          <v-card-actions v-if="props.currentUser._id === item._id">
+            <v-btn color="primary" variant="text" append-icon="mdi-arrow-right" :to="`/accounts/${route.params.urlFriendlyName}/me`">{{
+              $t('mua.userList.openBtn') }}</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-col>
       <div v-if="props.items.length" v-observe-visibility="visibilityChanged"></div>
-    </v-layout>
+    </v-row>
   </div>
 </template>
+
+<style scoped>
+.user-card-row {
+  min-height: 34px;
+}
+
+.user-card-label {
+  width: 120px;
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+</style>

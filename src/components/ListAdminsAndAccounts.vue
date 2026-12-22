@@ -3,7 +3,8 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDebounceFn } from '@vueuse/core'
 import Dialog from '../components/AdminCreateDialog.vue'
-import DeleteMyAccount from './AdminDeleteAccount.vue'
+import AccountCard from './AccountCard.vue'
+import AdminCard from './AdminCard.vue'
 
 const emit = defineEmits(['deleteEventHandler', 'inviteEventHandler', 'createEventHandler', 'loadMore', 'searchEvent', 'reSendInvitationEventHandler', 'detailsEventHandler', 'sortEventHandler'])
 const props = defineProps({
@@ -25,8 +26,10 @@ const debouncedFn = useDebounceFn(() => {
   emit('searchEvent', filter.value, () => { loading.value = false })
 }, 300)
 
-const profilePicture = (item) => {
-  return item.data.profilePicture || import.meta.env.BASE_URL + 'placeholder.jpg'
+function searchByIp (ip) {
+  filter.value = ip
+  loading.value = true
+  debouncedFn()
 }
 
 function redirectSortEventHandler (params) {
@@ -159,52 +162,14 @@ watch(() => props.sort, (val) => {
       </v-card>
     </v-layout>
 
-    <div v-else>
-      <v-layout style="z-index: 10;" class="d-flex flex-wrap">
-        <v-card :class="`${!$vuetify.display.mdAndUp ? 'mx-auto' : 'mx-2'} my-5 align-self-start`" min-width="350"
-          height="340px" v-for="item in props.items" :key="item._id">
-          <v-card-title>
-            <p data-test-id="userList-card-0-name">{{ item.data.name ? item.data.name : 'Invited' }}</p>
-
-          </v-card-title>
-          <v-img :src="profilePicture(item)" height="150px" cover></v-img>
-          <v-card-text class="pb-0">
-            <v-card-subtitle class="px-0">
-              {{ route.name === 'system-admins' ? $t('mua.listAdminsAndAccounts.cardLabels.emailLabel') :
-                $t('mua.listAdminsAndAccounts.cardLabels.urlFriendlyName') }}: {{ route.name === 'system-admins' ?
-                item.data.email : item.data.urlFriendlyName }}
-
-              <span class="ml-2" v-if="item._id === props.adminId"> - Me -</span>
-
-            </v-card-subtitle>
-            <v-card-subtitle v-if="item.data.createdAt" class="px-0 mt-2">
-              {{ $t('mua.listAdminsAndAccounts.cardLabels.creationDateLabel') }}: {{ new
-                Date(item.data.createdAt).toJSON().slice(0, 10) }}@{{ new
-                Date(item.data.createdAt).toLocaleTimeString('en-US') }}
-            </v-card-subtitle>
-            <v-card-subtitle v-if="item.data.updatedAt" class="px-0 mt-2">
-              {{ $t('mua.listAdminsAndAccounts.cardLabels.lastEditedLabel') }}: {{ new
-                Date(item.data.updatedAt).toJSON().slice(0, 10) }}@{{ new
-                Date(item.data.updatedAt).toLocaleTimeString('en-US') }}
-
-            </v-card-subtitle>
-          </v-card-text>
-          <v-card-actions v-if="item._id !== props.adminId" class="px-0">
-            <v-btn color="primary" v-if="route.name === 'system-admins' && !item.data.name" variant="text" class="ma-2"
-              size="small" @click="$emit('reSendInvitationEventHandler', { email: item.data.email })">{{
-                $t('mua.listAdminsAndAccounts.resendMessage') }}
-            </v-btn>
-            <v-spacer />
-            <DeleteMyAccount v-if="route.name === 'system-admins'" @deleteEventHandler='redirectDeleteEventHandler'
-              :data="item.data" />
-            <v-btn v-if="route.name !== 'system-admins'" color="primary" variant="text" class="ma-2"
-              append-icon="mdi-arrow-right" size="small"
-              @click="$emit('detailsEventHandler', { id: item._id, urlFriendlyName: item.data.urlFriendlyName })">{{
-                $t('mua.listAdminsAndAccounts.navigateToAccountBtn') }}</v-btn>
-          </v-card-actions>
-        </v-card>
-        <div v-if="props.items.length" v-observe-visibility="visibilityChanged"></div>
-      </v-layout>
-    </div>
+    <v-row v-else class="ma-0 pr-3">
+      <v-col v-for="item in props.items" :key="item._id" cols="12" md="6" xl="4" class="pa-3">
+        <AccountCard v-if="route.name !== 'system-admins'" :item="item"
+          @detailsEventHandler="(params) => $emit('detailsEventHandler', params)" @sameIpEventHandler="searchByIp" />
+        <AdminCard v-else :item="item" :adminId="props.adminId" @deleteEventHandler="redirectDeleteEventHandler"
+          @reSendInvitationEventHandler="(params) => $emit('reSendInvitationEventHandler', params)" />
+      </v-col>
+      <div v-if="props.items.length" v-observe-visibility="visibilityChanged"></div>
+    </v-row>
   </div>
 </template>

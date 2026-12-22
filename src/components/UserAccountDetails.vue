@@ -44,16 +44,17 @@ const tab = ref('me')
 <template>
   <div :class="`elevation-0 ${!$vuetify.display.mdAndUp? 'pa-0 ma-0':'mx-3'} elevation-0 rounded`">
     <v-layout style="z-index: 10;" class="d-flex flex-wrap">
-      <v-card class="w-100">
-            <v-tabs v-model="tab">
-              <v-tab value="me" :class="tab==='me'? 'font-weight-bold':''" :to="`/accounts/${route.params.urlFriendlyName}/me`" color="primary" data-test-id="meDetails-meTab" prepend-icon="mdi-account">{{$t('mua.userAccountDetails.tabs.meLabel')}}</v-tab>
-              <v-tab value="changePassword" v-if="props.data.password" :class="tab==='changePassword'? 'font-weight-bold':''"  :to="`/accounts/${route.params.urlFriendlyName}/change-password`" data-test-id="meDetails-changePasswordTab" color="primary" prepend-icon="mdi-lock">{{$t('mua.userAccountDetails.tabs.changePasswordLabel')}}</v-tab>
-              <v-tab value="addPassword" v-else :class="tab==='addPassword'? 'font-weight-bold':''"  :to="`/accounts/${route.params.urlFriendlyName}/add-password`" data-test-id="meDetails-addPasswordTab" color="primary" prepend-icon="mdi-lock">{{$t('mua.userAccountDetails.tabs.addPasswordLabel')}}</v-tab>
-              <v-tab value="changeEmail" :class="tab==='changeEmail'? 'font-weight-bold':''"  :to="`/accounts/${route.params.urlFriendlyName}/change-email`"  data-test-id="meDetails-changeEmailTab" color="primary" prepend-icon="mdi-at">{{$t('mua.userAccountDetails.tabs.changeEmailLabel')}}</v-tab>
-              <v-tab value="settings" :class="tab==='settings'? 'font-weight-bold':''"  :to="`/accounts/${route.params.urlFriendlyName}/settings`" data-test-id="meDetails-settingsTab" color="primary" prepend-icon="mdi-cog">{{$t('mua.userAccountDetails.tabs.settingsLabel')}}</v-tab>
+      <v-card class="w-100 border rounded-lg" elevation="2">
+            <v-tabs v-model="tab" color="primary" class="px-2">
+              <v-tab value="me" :to="`/accounts/${route.params.urlFriendlyName}/me`" color="primary" data-test-id="meDetails-meTab" prepend-icon="mdi-account-outline">{{$t('mua.userAccountDetails.tabs.meLabel')}}</v-tab>
+              <v-tab value="changePassword" v-if="props.data.password" :to="`/accounts/${route.params.urlFriendlyName}/change-password`" data-test-id="meDetails-changePasswordTab" color="primary" prepend-icon="mdi-lock-outline">{{$t('mua.userAccountDetails.tabs.changePasswordLabel')}}</v-tab>
+              <v-tab value="addPassword" v-else :to="`/accounts/${route.params.urlFriendlyName}/add-password`" data-test-id="meDetails-addPasswordTab" color="primary" prepend-icon="mdi-lock-outline">{{$t('mua.userAccountDetails.tabs.addPasswordLabel')}}</v-tab>
+              <v-tab value="changeEmail" :to="`/accounts/${route.params.urlFriendlyName}/change-email`"  data-test-id="meDetails-changeEmailTab" color="primary" prepend-icon="mdi-at">{{$t('mua.userAccountDetails.tabs.changeEmailLabel')}}</v-tab>
+              <v-tab value="settings" :to="`/accounts/${route.params.urlFriendlyName}/settings`" data-test-id="meDetails-settingsTab" color="primary" prepend-icon="mdi-cog-outline">{{$t('mua.userAccountDetails.tabs.settingsLabel')}}</v-tab>
             </v-tabs>
+            <v-divider />
 
-            <v-card-text class="px-1">
+            <v-card-text class="pa-5">
               <v-window v-model="tab">
 
                 <v-window-item value="me">

@@ -43,37 +43,35 @@ defineExpose({
 <template>
     <v-dialog tabindex="-1" @keydown.enter="processing = true; deleteAccount()" @keydown.esc="hide"
         v-model="dialogShown">
-        <v-card :width="!$vuetify.display.mdAndUp ? '100%' : '50%'" max-width="800" class="ma-auto">
-            <v-container class="d-flex flex-column justify-center">
-                <v-card-text>
-                    <v-toolbar color="white" align="center">
-                        <v-toolbar-title class="font-weight-bold text-error">
-                            <div v-html="t('mua.deleteAccount.header', { name: props.data.name })"></div>
-                        </v-toolbar-title>
-                    </v-toolbar>
-                    <v-banner icon="mdi-delete-forever" color="red-lighten-4" class=" elevation-5 bg-red-lighten-5">
-                        <v-banner-text class="text-error pt-2">
-                            <div v-html="t('mua.deleteAccount.deleteAccountMessage', { name: props.data.name })"></div>
-                        </v-banner-text>
-                    </v-banner>
-                    <p class="text-body-1 font-weight-bold mt-10">{{ $t('mua.deleteAccount.passwordConfirmationHeader')
-                        }}</p>
-                    <v-text-field hide-details density="compact" color="primary" class="mb-5 mt-2 rounded"
-                        variant="solo" name="password" type="password" prepend-inner-icon="mdi-lock"
-                        :placeholder="password || $t('mua.deleteAccount.passwordPlaceholder')" :value="password"
-                        @update:modelValue="res => password = res.replace(/[^a-z0-9!@#$%^&* \.,_-]/gim, '')" required />
-                    <div class="d-flex flex-wrap justify-end align-end">
-                        <v-btn color="grey" variant="outlined" class="mr-2" data-test-id="formDialog-cancelBtn"
-                            @click="hide">{{
-                                t('mua.deleteAccount.cancelBtn') }}</v-btn>
-                        <v-btn color="error" :disabled="!password" @click="processing = true; deleteAccount()">
-                            {{ !processing ? t('mua.deleteAccount.deleteBtn') : '' }}
-                            <v-progress-circular v-if="processing" :size="20" indeterminate></v-progress-circular>{{
-                                processing ? $t('mua.processing') : '' }}
-                        </v-btn>
-                    </div>
-                </v-card-text>
-            </v-container>
+        <v-card rounded="lg" :width="!$vuetify.display.mdAndUp ? '100%' : '50%'" max-width="560" class="ma-auto">
+            <div class="d-flex align-center pa-5">
+                <v-avatar color="error" variant="tonal" rounded="lg" size="40" class="mr-3">
+                    <v-icon icon="mdi-delete-outline" />
+                </v-avatar>
+                <div class="flex-grow-1" style="min-width: 0;">
+                    <p class="text-h6 font-weight-medium"><span v-html="t('mua.deleteAccount.header', { name: props.data.name })"></span></p>
+                </div>
+                <v-btn icon="mdi-close" variant="text" size="small" @click="hide" />
+            </div>
+            <v-divider />
+            <v-card-text class="pa-5">
+                <v-alert type="error" variant="tonal" density="compact" icon="mdi-alert-outline" class="mb-5">
+                    <div v-html="t('mua.deleteAccount.deleteAccountMessage', { name: props.data.name })"></div>
+                </v-alert>
+                <p class="text-body-2 font-weight-medium mb-1">{{ $t('mua.deleteAccount.passwordConfirmationHeader') }}</p>
+                <v-text-field hide-details density="compact" color="error"
+                    variant="outlined" name="password" type="password" prepend-inner-icon="mdi-lock-outline"
+                    :placeholder="password || $t('mua.deleteAccount.passwordPlaceholder')" :value="password"
+                    @update:modelValue="res => password = res.replace(/[^a-z0-9!@#$%^&* \.,_-]/gim, '')" required />
+            </v-card-text>
+            <v-divider />
+            <v-card-actions class="px-5 py-3">
+                <v-spacer />
+                <v-btn variant="text" data-test-id="formDialog-cancelBtn" @click="hide">{{ t('mua.deleteAccount.cancelBtn') }}</v-btn>
+                <v-btn color="error" variant="flat" :disabled="!password" :loading="processing" @click="processing = true; deleteAccount()">
+                    {{ t('mua.deleteAccount.deleteBtn') }}
+                </v-btn>
+            </v-card-actions>
         </v-card>
     </v-dialog>
 </template>

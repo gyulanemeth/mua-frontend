@@ -54,7 +54,7 @@ async function disconnect ({ password }) {
 <template>
   <div class="mb-5" v-if="googleProvider">
     <ConfirmDisconnectProviderDialog ref="confirmDialogRef" @okButtonPressed="(params) => disconnect(params)" />
-    <p class="text-body-1 font-weight-bold ">{{ $t('mua.linkToProvider.header') }}</p>
+    <p class="text-subtitle-1 font-weight-medium">{{ $t('mua.linkToProvider.header') }}</p>
     <v-divider />
     <v-row class="my-2">
       <v-col v-if="googleProvider" cols="auto" class="text-center justify-center align-center">

@@ -54,12 +54,12 @@ const openFileInput = () => {
 <template>
   <v-layout style="z-index: 10;" :class="`d-flex flex-wrap ${!$vuetify.display.mdAndUp? 'w-100':'w-75'}`">
     <v-col cols="12" md="8" class="pt-3">
-      <p class="text-body-1 font-weight-bold">{{ $t('mua.adminProfile.header') }}</p>
+      <p class="text-subtitle-1 font-weight-medium">{{ $t('mua.adminProfile.header') }}</p>
       <v-divider />
 
       <v-row align="center" class="mt-3">
         <v-col>
-          <p class="font-weight-bold">{{ $t('mua.adminProfile.nameLabel') }}</p>
+          <p class="text-body-2 font-weight-medium">{{ $t('mua.adminProfile.nameLabel') }}</p>
         </v-col>
 
         <v-text-field ref="nameInput" hide-details density="compact" :disabled='!editMode'
@@ -82,7 +82,7 @@ const openFileInput = () => {
       </v-row>
       <v-row align="center" class="mt-3">
         <v-col>
-          <p class="font-weight-bold">{{ $t('mua.adminProfile.emailLabel') }}</p>
+          <p class="text-body-2 font-weight-medium">{{ $t('mua.adminProfile.emailLabel') }}</p>
         </v-col>
         <v-text-field hide-details density="compact" disabled color="primary" variant="underlined"
           :placeholder="$t('mua.adminProfile.emailPlaceHolder')" name="E-mail" v-model="email" type="text" required />
@@ -93,7 +93,7 @@ const openFileInput = () => {
 
     </v-col>
     <v-col cols="12" md="4" class="pt-3">
-      <p class="text-body-1 font-weight-bold">{{ $t('mua.adminProfile.picLabel') }}</p>
+      <p class="text-subtitle-1 font-weight-medium">{{ $t('mua.adminProfile.picLabel') }}</p>
       <v-divider />
       <v-col align="center" class="mt-3">
         <v-card width="180" class="rounded-circle">

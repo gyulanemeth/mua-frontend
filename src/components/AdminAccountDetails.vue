@@ -42,20 +42,22 @@ const tab = ref('me')
 
 <div :class="`elevation-0 ${!$vuetify.display.mdAndUp? 'pa-0 ma-0':'pa-2'} rounded`">
     <v-layout style="z-index: 10;" class="d-flex flex-wrap align-end justify-end">
-        <p class="text-h4 ml-4" data-test-id="meDetails-userName">{{props.data.name}}
-          <span class="text-subtitle-1 font-weight-bold ">{{$t('mua.adminAccountDetails.header')}}</span>
-        </p>
+        <div class="ml-1 mb-3">
+          <p class="text-h5 font-weight-medium" data-test-id="meDetails-userName">{{props.data.name}}</p>
+          <p class="text-body-2 text-medium-emphasis">{{$t('mua.adminAccountDetails.header')}}</p>
+        </div>
         <v-spacer />
     </v-layout>
     <v-layout style="z-index: 10;" class="d-flex flex-wrap">
-        <v-card class="w-100">
-            <v-tabs v-model="tab" >
-                <v-tab value="me" to="/system-admins/me" :class="tab==='me'? 'font-weight-bold':''" color="primary" data-test-id="meDetails-meTab" prepend-icon="mdi-account">{{$t('mua.adminAccountDetails.tabs.meLabel')}}</v-tab>
-                <v-tab value="changePassword" :class="tab==='changePassword'? 'font-weight-bold':''"  to="/system-admins/change-password" data-test-id="meDetails-changePasswordTab" color="primary" prepend-icon="mdi-lock">{{$t('mua.adminAccountDetails.tabs.changePasswordLabel')}}</v-tab>
-                <v-tab value="changeEmail" :class="tab==='changeEmail'? 'font-weight-bold':''"  to="/system-admins/change-email" data-test-id="meDetails-changeEmailTab" color="primary" prepend-icon="mdi-at">{{$t('mua.adminAccountDetails.tabs.changeEmailLabel')}}</v-tab>
-                <v-tab value="settings" :class="tab==='settings'? 'font-weight-bold':''" to="/system-admins/settings" data-test-id="meDetails-settingsTab" color="primary" prepend-icon="mdi-cog">{{$t('mua.adminAccountDetails.tabs.settingsLabel')}}</v-tab>
+        <v-card class="w-100 border rounded-lg" elevation="2">
+            <v-tabs v-model="tab" color="primary" class="px-2">
+                <v-tab value="me" to="/system-admins/me" color="primary" data-test-id="meDetails-meTab" prepend-icon="mdi-account-outline">{{$t('mua.adminAccountDetails.tabs.meLabel')}}</v-tab>
+                <v-tab value="changePassword" to="/system-admins/change-password" data-test-id="meDetails-changePasswordTab" color="primary" prepend-icon="mdi-lock-outline">{{$t('mua.adminAccountDetails.tabs.changePasswordLabel')}}</v-tab>
+                <v-tab value="changeEmail" to="/system-admins/change-email" data-test-id="meDetails-changeEmailTab" color="primary" prepend-icon="mdi-at">{{$t('mua.adminAccountDetails.tabs.changeEmailLabel')}}</v-tab>
+                <v-tab value="settings" to="/system-admins/settings" data-test-id="meDetails-settingsTab" color="primary" prepend-icon="mdi-cog-outline">{{$t('mua.adminAccountDetails.tabs.settingsLabel')}}</v-tab>
             </v-tabs>
-            <v-card-text class="px-1">
+            <v-divider />
+            <v-card-text class="pa-5">
                 <v-window v-model="tab" >
                     <v-window-item value="me">
                         <MyDetails @updateNameHandler="redirectUpdateNameHandler" @deleteProfilePictureHandler="redirectDeleteProfilePictureHandler" @uploadProfilePictureHandler="redirectUploadProfilePictureHandler" @changeTab="changeTab" :email="props.data.email" :name="props.data.name" :profilePicture="props.data.profilePicture" />

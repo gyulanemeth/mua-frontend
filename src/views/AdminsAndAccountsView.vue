@@ -144,6 +144,8 @@ async function searchBarHandler (filter, statusCallBack) {
         { email: { $regex: filter, $options: 'i' } }
       ]
     }
+  } else if (/^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-f]*:[0-9a-f:.]*$/i.test(filter.trim())) {
+    store.filter = { 'registrationInfo.ip': filter.trim() }
   } else if (filter.includes('@')) {
     store.filter = { userEmail: filter }
   } else {
