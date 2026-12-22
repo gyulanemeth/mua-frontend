@@ -6,7 +6,7 @@ import Dialog from '../components/AdminCreateDialog.vue'
 import AccountCard from './AccountCard.vue'
 import AdminCard from './AdminCard.vue'
 
-const emit = defineEmits(['deleteEventHandler', 'inviteEventHandler', 'createEventHandler', 'loadMore', 'searchEvent', 'reSendInvitationEventHandler', 'detailsEventHandler', 'sortEventHandler'])
+const emit = defineEmits(['deleteEventHandler', 'inviteEventHandler', 'createEventHandler', 'loadMore', 'searchEvent', 'reSendInvitationEventHandler', 'detailsEventHandler', 'sortEventHandler', 'filterEvent'])
 const props = defineProps({
   items: Array,
   btn: Object,
@@ -30,6 +30,11 @@ function searchByIp (ip) {
   filter.value = ip
   loading.value = true
   debouncedFn()
+}
+
+function redirectFilterEvent (params) {
+  loading.value = true
+  emit('filterEvent', params, () => { loading.value = false })
 }
 
 function redirectSortEventHandler (params) {
@@ -79,6 +84,9 @@ watch(() => props.sort, (val) => {
         <v-text-field density="compact" label="Search" data-test-id="tableList-searchBar" variant="underlined"
           append-inner-icon="mdi-magnify" v-model.lazy="filter" color="primary"
           @input="loading = true; debouncedFn()"></v-text-field>
+      </v-col>
+      <v-col v-if="route.name !== 'system-admins'" cols="12" md="auto" class="d-flex align-end">
+        <CustomAccountListFilter @update:filter="redirectFilterEvent" />
       </v-col>
       <v-col cols="12" md="auto"  class="d-flex align-end">
         <v-select @update:modelValue="(params)=>redirectSortEventHandler(params)" v-model="sortBy" hide-details density="compact" item-name="name" item-value="value"
