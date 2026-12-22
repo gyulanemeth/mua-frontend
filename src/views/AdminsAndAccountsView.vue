@@ -16,6 +16,8 @@ const data = ref()
 const numOfPages = ref()
 
 const btn = ref()
+const extraFilter = ref({})
+let searchFilter = {}
 
 let store
 
@@ -51,6 +53,8 @@ async function loadData () {
   } else if (route.name === 'system-admins-accounts') {
     store = useAccountsStore()
     store.filter = {}
+    searchFilter = {}
+    extraFilter.value = {}
     store.skip = 0
     store.sort = localStorage.getItem('accountsSortBy') ? JSON.parse(localStorage.getItem('accountsSortBy')) : { updatedAt: -1 }
     await store.load()
@@ -136,25 +140,37 @@ async function handleSortEvent (sort, statusCallBack) {
 
 async function searchBarHandler (filter, statusCallBack) {
   if (filter === '') {
-    store.filter = {}
+    searchFilter = {}
   } else if (route.name === 'system-admins') {
-    store.filter = {
+    searchFilter = {
       $or: [
         { name: { $regex: filter, $options: 'i' } },
         { email: { $regex: filter, $options: 'i' } }
       ]
     }
+  } else if (/^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-f]*:[0-9a-f:.]*$/i.test(filter.trim())) {
+    searchFilter = { 'registrationInfo.ip': filter.trim() }
   } else if (filter.includes('@')) {
-    store.filter = { userEmail: filter }
+    searchFilter = { userEmail: filter }
   } else {
     const isValidObjectId = /^[a-fA-F0-9]{24}$/.test(filter)
-    store.filter = {
+    searchFilter = {
       $or: [
         { name: { $regex: filter, $options: 'i' } },
         isValidObjectId ? { _id: filter } : { urlFriendlyName: { $regex: filter, $options: 'i' } }
       ]
     }
   }
+  store.filter = { ...searchFilter, ...extraFilter.value }
+  store.skip = 0
+  await store.load()
+  data.value = store.items
+  statusCallBack()
+}
+
+async function extraFilterHandler (filter, statusCallBack) {
+  extraFilter.value = filter || {}
+  store.filter = { ...searchFilter, ...extraFilter.value }
   store.skip = 0
   await store.load()
   data.value = store.items
@@ -171,5 +187,5 @@ watch(route, () => {
   <CardList v-if="data" :items="data" :btn="btn" :adminId="useAdminsStore().user?._id" :sort="route.name === 'system-admins' ? useAdminsStore().sort : useAccountsStore().sort" @sortEventHandler="handleSortEvent"
     @loadMore='loadMore' @reSendInvitationEventHandler="handleReInviteEvent" @detailsEventHandler="handleDetailsEvent"
     @deleteEventHandler="handleDeleteEvent" @inviteEventHandler="handleInviteEvent"
-    @createEventHandler="handleCreateEvent" @searchEvent="searchBarHandler" />
+    @createEventHandler="handleCreateEvent" @searchEvent="searchBarHandler" @filterEvent="extraFilterHandler" />
 </template>

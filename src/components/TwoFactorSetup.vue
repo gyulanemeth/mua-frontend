@@ -47,7 +47,7 @@ getCode()
 <template>
     <div class="d-flex flex-wrap mx-0 my-3 align-center justify-center">
         <v-card elevation="0" rounded="lg" class=" w-100">
-            <p class="text-body-1 font-weight-bold "> {{ $t('mua.twoFactorSetup.title') }} <span
+            <p class="text-subtitle-1 font-weight-medium"> {{ $t('mua.twoFactorSetup.title') }} <span
                     v-if="userStore.user.twoFactor.enabled" class="font-weight-medium text-primary">{{ $t('mua.twoFactorSetup.isEnabled') }}</span></p>
             <v-divider />
             <div v-if="!userStore.user.twoFactor.enabled" class="d-flex flex-wrap ma-0 align-center justify-center">
@@ -88,7 +88,7 @@ getCode()
             </div>
             <div v-else class="d-flex flex-wrap mx-0 mb-5 align-center justify-start w-100">
                 <div class="my-2 d-flex flex-wrap align-center w-100">
-                    <p class="font-weight-bold w-100 mt-5">{{ $t('mua.twoFactorSetup.disableTitle') }} </p>
+                    <p class="text-body-2 font-weight-medium w-100 mt-5">{{ $t('mua.twoFactorSetup.disableTitle') }} </p>
                     <v-col cols="12" class="ma-0 pa-0" md="6">
                         <p> {{ $t('mua.twoFactorSetup.disableDescription') }} </p>
                     </v-col>
@@ -107,20 +107,25 @@ getCode()
         </v-card>
 
         <v-dialog v-model="dialog" max-width="520">
-            <v-card rounded="lg" class="overflow-hidden">
-                <v-toolbar color="orange-darken-2" density="comfortable" flat>
-                    <v-toolbar-title class="text-white font-weight-bold">{{ $t('mua.twoFactorSetup.dialog.title') }}</v-toolbar-title>
-                </v-toolbar>
-                <v-card-text class="pt-6">
-                    <p class="text-body-2 text-medium-emphasis mb-6"> {{ $t('mua.twoFactorSetup.dialog.description') }}</p>
-                    <p class="text-caption text-medium-emphasis mb-2"> {{ $t('mua.twoFactorSetup.dialog.keyLabel') }}</p>
-                    <p class="text-center mb-2 border pa-5">
+            <v-card rounded="lg">
+                <div class="d-flex align-center pa-5">
+                    <v-avatar color="warning" variant="tonal" rounded="lg" size="40" class="mr-3">
+                        <v-icon icon="mdi-key-outline" />
+                    </v-avatar>
+                    <p class="text-h6 font-weight-medium flex-grow-1">{{ $t('mua.twoFactorSetup.dialog.title') }}</p>
+                </div>
+                <v-divider />
+                <v-card-text class="pa-5">
+                    <p class="text-body-2 text-medium-emphasis mb-5">{{ $t('mua.twoFactorSetup.dialog.description') }}</p>
+                    <p class="text-body-2 font-weight-medium mb-1">{{ $t('mua.twoFactorSetup.dialog.keyLabel') }}</p>
+                    <p class="text-center border rounded-lg bg-grey-lighten-4 pa-4 font-weight-medium" style="overflow-wrap: anywhere;">
                         {{ recoverySecret }}
                     </p>
                 </v-card-text>
-                <v-card-actions class="px-4 pb-4">
+                <v-divider />
+                <v-card-actions class="px-5 py-3">
                     <v-spacer />
-                    <v-btn variant="text" class="text-none" @click="dialog = false">{{ $t('mua.twoFactorSetup.dialog.btnLabel') }}</v-btn>
+                    <v-btn color="primary" variant="flat" @click="dialog = false">{{ $t('mua.twoFactorSetup.dialog.btnLabel') }}</v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>

@@ -57,6 +57,9 @@ const MuaPlugin = {
       app.component('CustomSystemStats', userComponents.CustomSystemStats)
     }
     app.component('CustomAccountExtraSettings', userComponents.AccountExtraSettings || { template: '<span></span>' })
+    app.component('CustomAccountCardStatus', userComponents.AccountCardStatus || { render: () => null })
+    app.component('CustomAccountCardFooter', userComponents.AccountCardFooter || { render: () => null })
+    app.component('CustomAccountListFilter', userComponents.AccountListFilter || { render: () => null })
     app.use(VueApexCharts)
   }
 }

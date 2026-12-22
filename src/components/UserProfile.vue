@@ -56,12 +56,12 @@ const openFileInput = () => {
 <template>
   <v-layout style="z-index: 10;" :class="`d-flex flex-wrap ${!$vuetify.display.mdAndUp ? 'w-100' : 'w-75'}`">
     <v-col cols="12" md="8" class="pt-3">
-      <p class="text-body-1 font-weight-bold">{{ $t('mua.userProfile.header') }}</p>
+      <p class="text-subtitle-1 font-weight-medium">{{ $t('mua.userProfile.header') }}</p>
       <v-divider />
 
       <v-row align="center" class="mt-3">
         <v-col>
-          <p class="font-weight-bold">{{ $t('mua.userProfile.nameLabel') }}</p>
+          <p class="text-body-2 font-weight-medium">{{ $t('mua.userProfile.nameLabel') }}</p>
         </v-col>
         <v-text-field ref="nameInput" hide-details density="compact" data-test-id="meDetails-meTab-nameField"
           :disabled='!editMode' color="primary" variant="underlined" name="name" type="text"
@@ -83,7 +83,7 @@ const openFileInput = () => {
       </v-row>
       <v-row align="center" class="mt-3">
         <v-col>
-          <p class="font-weight-bold">{{ $t('mua.userProfile.emailLabel') }}</p>
+          <p class="text-body-2 font-weight-medium">{{ $t('mua.userProfile.emailLabel') }}</p>
         </v-col>
         <v-text-field hide-details density="compact" disabled color="primary" variant="underlined"
           :placeholder="$t('mua.userProfile.emailPlaceholder')" name="E-mail" v-model="email" type="text" required />
@@ -93,7 +93,7 @@ const openFileInput = () => {
       </v-row>
     </v-col>
     <v-col cols="12" md="4" class="pt-3">
-      <p class="text-body-1 font-weight-bold">{{ $t('mua.userProfile.picLabel') }}</p>
+      <p class="text-subtitle-1 font-weight-medium">{{ $t('mua.userProfile.picLabel') }}</p>
       <v-divider />
       <v-col align="center" class="mt-3">
         <v-card width="180" class="rounded-circle">
